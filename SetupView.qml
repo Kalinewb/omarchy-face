@@ -1082,8 +1082,9 @@ Column {
     Repeater {
       model: [
         { view: "people",   label: "People" },
-        { view: "settings", label: "Settings" },
-        { view: "remove",   label: "Remove" }
+        { view: "settings", label: "Settings" }
+        // No Remove here: removal lives in Settings ("Remove Face ID from this machine"),
+        // and the notch's Plugins page opens that same view. A third door only repeated it.
       ]
 
       Button {
