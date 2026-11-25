@@ -119,12 +119,12 @@ Column {
   Toggle {
     width: parent.width
     label: "Face for sudo"
+    // Short, but it still says the one thing that matters: sudo is root.
     description: view.sudoFaces === 0
-      ? "Nobody's face is tried while this is off."
-      : "Nobody's face is tried while this is off. With it on, "
-        + (view.sudoFaces === 1 ? "1 recorded face" : view.sudoFaces + " recorded faces")
-        + " can approve sudo — that is root on this machine, as "
-        + String(view.config.account || "this account") + "."
+      ? "Approve sudo by looking at the camera."
+      : "Approve sudo by looking at the camera. "
+        + (view.sudoFaces === 1 ? "1 face can" : view.sudoFaces + " faces can")
+        + ", and sudo is root."
     checked: view.sudoOn
     // Turning it OFF is never blocked: `sudo-off` is always allowed, and a
     // switch that cannot be moved back is not a switch.
@@ -139,7 +139,7 @@ Column {
     width: parent.width
     visible: view.sudoFaces === 0 && !view.sudoOn
     leftPadding: Style.space(6)
-    text: "Give someone Sudo first — open People and turn Sudo on for them."
+    text: "Turn on Sudo for someone in People first."
     color: view.dim
     font.family: view.fontFamily
     font.pixelSize: Style.font.caption
@@ -345,10 +345,7 @@ Column {
   Toggle {
     width: parent.width
     label: "Lock screen"
-    description: "Unlock by looking, for people with Lock screen. Face is tried when you wake "
-                 + "the screen — lock, walk away, come back, touch a key and look at the camera — "
-                 + "and when you press Enter on the empty password field. The lock screen says "
-                 + "when it is looking, and when it did not recognise you."
+    description: "Unlock by looking. Wake the screen, or press Enter on the empty password field."
     checked: view.lockOn
     enabled: view.busy === ""
     foreground: view.foreground
@@ -365,7 +362,7 @@ Column {
     width: parent.width
     leftPadding: Style.space(6)
     text: view.lockFaces === 0
-      ? "Nobody has Lock screen yet — set it on a person."
+      ? "Nobody can unlock by face yet. Turn it on for someone in People."
       : (view.lockFaces === 1 ? "1 person can unlock the lock screen"
                               : view.lockFaces + " people can unlock the lock screen")
         + " · " + view.lockStatusText
