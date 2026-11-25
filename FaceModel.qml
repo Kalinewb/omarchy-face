@@ -379,7 +379,9 @@ Item {
     // Setup is the view the popup opens on for the rest of its life. The rows
     // are still there to read; only the line above them changes.
     if (root.view === "setup" && root.status !== null && !root.setupNeeded && !root.attention)
-      c = { title: c.title, meta: "Everything Face needs is in place", hint: c.hint }
+      // The calm summary under it already says Face ID is set up and what is in place, so the
+      // header says nothing more (a second sentence only repeated it).
+      c = { title: c.title, meta: "", hint: c.hint }
     return root.hostHasBack ? root.hostedHint(c) : c
   }
 
