@@ -337,7 +337,7 @@ now replaces it, after the same password, and only when you save (Esc or Cancel 
 - *3.2.x plugin, 3.3.0 system files* (the system files were updated first): the old card's Simple scan works. Its
   **Advanced** choice (and an appearance with more than five pictures, which the old card forces into Advanced) finds that
   the helper no longer lists `sweep`; the old card then falls back to the **single capture**, with the note "Finish the
-  update in a terminal for the full scan" (3.3.0 reworded the note to "Update Face's system files in Setup for the new scan"). That is the same fallback 3.2.0 had for a helper older than 3.1.0. It takes one
+  update in a terminal for the full scan". That is the same fallback 3.2.0 had for a helper older than 3.1.0. It takes one
   centre picture after a 3-2-1; if you press Done it **replaces that appearance with that one picture**, and if you press
   Esc, nothing is stored. A `sweep` line from any other source is refused ("bad_sweep"), nothing started, nothing stored.
   Update the plugin to get the dot scan back.
@@ -437,7 +437,7 @@ both and which is on.
 This changes the system files (the enrolment helper, root code), so Setup shows *the plugin (3.2.0) is newer than the
 installed system files*: **Update Face's system files**, one password. Nobody who is already stored is touched, and you
 do not have to scan again. Update the plugin and the system files together: a 3.2.0 card on 3.1.x system files
-falls back to the old single capture with a note ("Finish the update in a terminal for the full scan"; reworded in 3.3.0), and a 3.1.x
+falls back to the old single capture with a note ("Finish the update in a terminal for the full scan"), and a 3.1.x
 card on 3.2.0 system files has its Simple scan refused ("Something went wrong"), because the helper no longer
 has a Simple sweep.
 
@@ -531,7 +531,7 @@ The same measurement explains why unlocking from a normal distance can fail when
 lifted against your face: the stored pictures are of a bigger face than the one the lock screen sees, and howdy
 accepts a picture only if it is closer than 0.35. Scan at the distance you will unlock from (keep your eyes at
 least about 45 pixels apart in the camera's picture; the trace prints it). Detection is not the problem
-(`dev/measure-scale.py`: howdy's 320 pixels and one upsample find as many faces as 400 pixels or two upsamples), so
+(`dev/measure-scale.py`, removed in 3.3.0: howdy's 320 pixels and one upsample find as many faces as 400 pixels or two upsamples), so
 nothing in howdy's own settings was changed; to see them, read-only:
 `sudo grep -E '^(certainty|max_height|timeout|dark_threshold) *=' /usr/lib/security/howdy/config.ini`.
 
@@ -566,7 +566,7 @@ already show a target that is skipped (the tick stays empty and the line says "W
 
 Face ID 3.1.4 changes the enrolment helper's debug trace only (root code; the same-person guard is exactly
 3.1.3's). The scan now progressed but ended "That was not you". Measured with the real face model on your own
-recordings (`dev/measure-guard.py`), an owner's frames at a moderate turn are up to 0.46 from the straight-on
+recordings (`dev/measure-guard.py`, removed in 3.3.0), an owner's frames at a moderate turn are up to 0.46 from the straight-on
 one, which the guard's 0.40 chain limit refuses until a target fills; a sliding chain that would have let them
 through was tried and withdrawn, because it admits strangers too. The off-by-default trace (`debug=true` in
 `/etc/omarchy-face/config`, `journalctl -t omarchy-face-sweep`) now prints the guard's distances, the run of
