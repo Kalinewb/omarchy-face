@@ -9,14 +9,6 @@ import qs.Ui
 // anything. The ids, their order and their meanings are the engine's
 // (plan-engine.md §10.1, plan-merged.md §1 row 3) -- this view renders what
 // `omarchy-face-status` sends and invents nothing.
-//
-// Phase 2 makes `legacy`, `camera` and `system` real, which means their Fix
-// buttons: purge-legacy, the first install, and the system-file update. Phase 3
-// adds `engine`, which is the one row that is not a single state: it carries the
-// build job's step list, its elapsed time and a tail of its log. Phase 5 wires
-// `sudo`'s two repairs and phase 7 the lock screen's three. A row whose verb is
-// not built yet renders its state and no button: a Fix that cannot fix anything
-// is worse than no Fix at all.
 Column {
   id: view
 

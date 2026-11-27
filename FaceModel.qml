@@ -237,13 +237,13 @@ Item {
   function popView() { if (viewStack.length > 1) viewStack = viewStack.slice(0, -1) }
   function resetView(v) { viewStack = [v] }
 
-  // Every view but Setup opens ON TOP of Setup, never alone -- so the header's
-  // Back button (`visible: viewStack.length > 1`, below) always has somewhere
-  // to go, and Setup's People / Settings / Remove row is always one click
-  // away. Real gap found via live use: a fully set-up machine's bar click
-  // opened straight to People with `viewStack == ["people"]` -- no back
-  // button, no click path to Settings or Remove, only Esc, which closes the
-  // whole popup (post-ship revision).
+  // Every view but Setup opens ON TOP of Setup, never alone -- so the way back
+  // (the header's Back button in FaceViews.qml, or the host's back strip, under
+  // which that button is hidden) always has somewhere to go, and Setup's People /
+  // Settings / Remove row is always one click away. Real gap found via live
+  // use: a fully set-up machine's bar click opened straight to People with
+  // `viewStack == ["people"]` -- no back button, no click path to Settings or
+  // Remove, only Esc, which closes the whole popup (post-ship revision).
   function openWithBase(v) {
     root.viewStack = (v === "setup" || v === "") ? ["setup"] : ["setup", v]
   }

@@ -8,14 +8,13 @@ The fake camera in e1's sandbox plays this script, one entry per frame at 15 fps
 VIRTUAL time, and its fake dlib answers from the same entry: the five landmarks, the
 face box, how many faces there are and whose face it is. The pixels are real numpy
 images (noise, dark, saturated, blurred or black) so the engine's own cv2 gates run on
-them. Heads are drawn with e0's canonical 3D face; the poses that land in a chosen
-(u, v) are found with its pose_for, which is circular and is fine here: e1 tests the
-engine, e0 tests the pose chain.
+them. Heads are drawn with a canonical 3D face (CANONICAL below), turned to a fixed yaw
+and pitch for each pose (_POSES); the engine does not measure the pose.
 
 An entry is {"pts": 5 points, "box": [l, t, r, b], "faces": n, "who": F, "kind": K,
 "dt": s, "hold": bool}. `hold` makes the camera wait, before it returns that frame,
-until a line is waiting on the engine's stdin: how a test puts a `finish` in the same
-frame as a fill.
+until a line is waiting on the engine's stdin: how a test makes sure a line arrives
+while a press is still running.
 """
 
 import json

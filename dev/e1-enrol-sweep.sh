@@ -266,7 +266,7 @@ class face_recognition_model_v1:
         vector[0] = CURRENT["who"]
         vector[1] = 0.004 * (int(CURRENT["pts"][4][0] * 10) % 7)
         # how far this pose has moved the same face from its straight-on descriptor (the owner's own
-        # frames at a turn are 0.3-0.46 from the centre: dev/measure-guard.py)
+        # frames at a turn are 0.3-0.46 from the centre: dev/SR1-notes.md)
         vector[CURRENT.get("axis", 2)] = CURRENT.get("drift", 0.0)
         return vector
 PY

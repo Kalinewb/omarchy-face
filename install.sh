@@ -12,12 +12,11 @@
 #   ./install.sh              install and restart the shell
 #   ./install.sh --no-restart install only (non-entry QML will render stale)
 #   ./install.sh --dev        restart the shell with OMARCHY_FACE_DEV_BIN set,
-#                             so the GUI talks to dev/bin instead of helpers
-#                             that do not exist yet (plan-gui.md §8)
+#                             so the GUI talks to the stubs in dev/bin
+#                             (plan-gui.md §8)
 #
 # It installs nothing outside the plugin folder. Face's helpers, units and
-# polkit policy are installed by the GUI, under one owner prompt, and they are
-# not part of this repo's phase 1.
+# polkit policy are installed by the GUI, under one owner prompt.
 
 set -euo pipefail
 
