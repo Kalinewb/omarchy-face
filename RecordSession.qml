@@ -96,11 +96,10 @@ Item {
   // What the helper says, held as it says it: the view draws these and decides nothing.
 
   // The helper listed `dot` in `ready.verbs`; false on an older helper, which gets the single
-  // capture and a line saying why.
+  // capture.
   property bool scanFlow: false
   // ...and the helper did not: the single capture, in the scan's own view.
   property bool legacy: false
-  readonly property string legacyNote: "Update Face's system files in Setup for the new scan"
   // Table V's scan state, mirrored from events: ready | running | swept.
   property string scanState: "ready"
 

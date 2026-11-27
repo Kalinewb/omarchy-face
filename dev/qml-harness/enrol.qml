@@ -139,7 +139,6 @@ ShellRoot {
   }
 
   // ---- the session and the view ------------------------------------------------------------
-  property var sessionOverride: null
   readonly property var session: sessionLoader.item
   property bool scanSession: caseName !== "plain"
   property int finishedCount: 0
@@ -386,7 +385,6 @@ ShellRoot {
   function dotted(pose, held) {
     feed({event: "dotted", pose: pose, poses: held, kept: held.length})
   }
-  function untilState(state) { return function () { return session.dotState === state } }
   function pressAndTake(pose, held) {
     at(function () { pressSpace() }, 80)
     at(function () { feed({event: "dot", pose: pose, good: 1, need: 3}) }, 60)
@@ -843,7 +841,7 @@ ShellRoot {
     }, 400)
   }
 
-  // ---- a helper that does not list `dot` (before 3.2.0): the single capture, with a plain note -----------------------
+  // ---- a helper that does not list `dot` (before 3.2.0): the single capture -----------------------
   function buildDotSkew() {
     at(function () { log("skew-idle", session.phase + " legacy=" + view.legacy); session.start() }, 250)
     at(function () { shellRoot.verbs = ["capture", "sweep", "abort", "finish"]; ready(true) })
@@ -851,7 +849,6 @@ ShellRoot {
       log("skew-phase", session.phase + " legacy " + session.legacy + " dotFlow " + session.dotFlow + " scanFlow " + session.scanFlow)
       log("skew-view", "legacy " + view.legacy)
       log("skew-sent", sentCmds())
-      log("skew-note", session.legacyNote)
     }, 400)
   }
 
@@ -886,7 +883,6 @@ ShellRoot {
     })
     at(function () {
       log("skew-verdict", session.phase + " " + session.verdict + " cameras " + cameras)
-      log("skew-note-text", session.legacyNote)
     })
   }
 
@@ -1024,7 +1020,6 @@ ShellRoot {
   property real tAtStart: 0
 
   // ---- the PNG strip ------------------------------------------------------------------------------------------------------------
-  property int frameNo: 0
   function shoot(name) {
     var item = viewLoader.item
     item.grabToImage(function (result) {
