@@ -172,7 +172,6 @@ check "no stand-in named: the card ran and nobody was called" "ok" "$(awk -F'\t'
 check "…the stand-in heard nothing" "" "$(calls)"
 
 step "a notch with no such verb, or no notch at all, changes nothing"
-start=$(date +%s%3N)
 out=$(run_case test OMARCHY_FACE_DEV_QUIET_CMD="$root/does-not-exist" OMARCHY_FACE_DEV_VERIFY=0 OMARCHY_FACE_DEV_VERIFY_SECONDS=1)
 check "a command that is not there: the card still runs and answers" "ok" "$(awk -F'\t' '$1=="call"{print $2}' <<<"$out")"
 check "…with no error from the QML (nothing in the output but the harness's own lines)" "0" \

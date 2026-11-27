@@ -58,15 +58,13 @@ def entry(yaw, pitch, scale=1.2, who=0.0, kind="ok", faces=1, hold=False, roll=0
 
 def build(segments):
     """Segments: {"at": where, "n": frames, "from": where (the travel's start, default
-    the previous segment), "travel": frames, plus any of entry()'s keywords and
-    "swing": degrees of yaw alternating each frame}."""
+    the previous segment), "travel": frames, plus any of entry()'s keywords}."""
     frames, previous, previous_drift = [], "centre", 0.0
     for segment in segments:
         segment = dict(segment)
         where = segment.pop("at", "centre")
         count = segment.pop("n", 30)
         travel = segment.pop("travel", 6)
-        swing = segment.pop("swing", 0.0)
         hold_last = segment.pop("hold", False)
         # "drift": how far this pose moves the SAME face's descriptor from its straight-on one (the owner's
         # frames at a turn are 0.3-0.46 from the centre); it ramps over the travel like the pose does
@@ -78,22 +76,20 @@ def build(segments):
             frames.append(entry(yaw0 + (yaw1 - yaw0) * f, pitch0 + (pitch1 - pitch0) * f,
                                 drift=previous_drift + (drift1 - previous_drift) * f, **segment))
         for i in range(count):
-            wobble = swing * (1 if i % 2 else -1)
-            frames.append(entry(yaw1 + wobble, pitch1, drift=drift1, **dict(segment, hold=hold_last and i == count - 1)))
+            frames.append(entry(yaw1, pitch1, drift=drift1, **dict(segment, hold=hold_last and i == count - 1)))
         previous, previous_drift = where, drift1
     return frames
 
 
-def _identity(frames, start, gap, wobble, pattern=None, seed=7):
-    """From frame `start`, the frames `pattern` picks (all of them by default) are somebody else: their
-    descriptor is `gap` from the owner's plus a per-frame wobble of up to +-`wobble`, as a real stranger's
-    would vary (a constant gap makes a test that cannot see a stranger who is only sometimes close)."""
+def _identity(frames, start, gap, wobble, seed=7):
+    """From frame `start`, the frames are somebody else: their descriptor is `gap` from the owner's
+    plus a per-frame wobble of up to +-`wobble`, as a real stranger's would vary (a constant gap makes a test that cannot see a stranger who is only sometimes close)."""
     import random
     rng = random.Random(seed)
     out = []
     for i, frame in enumerate(frames):
         frame = dict(frame)
-        if i >= start and (pattern is None or pattern(i - start)):
+        if i >= start:
             frame["who"] = gap + rng.uniform(-wobble, wobble)
         out.append(frame)
     return out

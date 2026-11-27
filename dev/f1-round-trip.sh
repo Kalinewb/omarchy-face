@@ -44,7 +44,6 @@ PLUGINS="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins"
 
 failures=0
 checks=0
-bound_plugin=0
 
 check() { # check <description> <command…>
   local description=$1
@@ -140,7 +139,7 @@ if [[ ${OMARCHY_FACE_F1_IN_NS:-0} == 1 ]]; then
   # written under ~/.config/omarchy/plugins, which would reload every bar widget
   # (E13) on a machine somebody is using.
   if [[ -d $PLUGINS/kalinewb.face ]]; then
-    mount --bind "$REPO" "$PLUGINS/kalinewb.face" && bound_plugin=1
+    mount --bind "$REPO" "$PLUGINS/kalinewb.face"
   fi
   echo "${DIM}sandbox: uid $(id -u), /etc /run /usr/local and polkit actions are private to this run${RESET}"
 fi

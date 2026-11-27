@@ -5,11 +5,10 @@
     dev/e0-pose.py
 
 It pulls SWEEP_PY out of system/omarchy-face-admin -- the text root will run, not a
-copy -- and drives its pure functions with landmarks drawn from a canonical 3D face
-turned by known angles (orthographic, millimetres, (chosen) like every number the
-module marks). Standard library only: no numpy, no dlib, no cv2, no camera.
+copy -- and drives its pure functions with hand-made numbers and records.
+Standard library only: no numpy, no dlib, no cv2, no camera.
 
-What it asserts is the chain landmarks -> gates -> guard -> medoid -> pick, and the
+What it asserts is the chain gates -> guard -> medoid -> pick, and the
 dot scan's own pure functions. The 3.1.x Advanced scan (pose bins, laps, steadiness) is
 gone from the helper as of 3.3.0, and so are its tests; what stored Advanced
 appearances still need (`pick`, the bands) is tested here on records shaped like theirs.
@@ -19,7 +18,6 @@ Exit 0 when every check passes, 1 otherwise.
 
 import ast
 import json
-import math
 import os
 import random
 import re
@@ -67,31 +65,6 @@ class S:
 
 
 sw = S()
-
-
-# --- the canonical face ----------------------------------------------------------
-# Millimetres, x to the image right, y down, z toward the camera. The two eyes are one
-# plane (63 mm between the centres, corners 30 mm apart); the nose bottom is 42 mm
-# below them and 28 mm in front. The order is the module's: two points per eye, nose last.
-CANONICAL = [(46.5, 0.0, 0.0), (16.5, 0.0, 0.0), (-16.5, 0.0, 0.0), (-46.5, 0.0, 0.0), (0.0, 42.0, 28.0)]
-EYE_MM = 63.0
-
-
-def landmarks(yaw, pitch, roll=0.0, scale=1.2, centre=(200.0, 200.0)):
-    """Five image points for a head turned `yaw` degrees (positive: the nose moves to the
-    image right, so the subject turns to their LEFT), nodded `pitch` (positive: looking
-    down), rolled `roll` in the image plane. Pitch first, then yaw: the head turns about
-    its vertical axis, so the eye line stays level.
-    """
-    ty, tp, tr = math.radians(yaw), math.radians(pitch), math.radians(roll)
-    points = []
-    for x, y, z in CANONICAL:
-        y1 = y * math.cos(tp) + z * math.sin(tp)
-        z1 = -y * math.sin(tp) + z * math.cos(tp)
-        x2 = x * math.cos(ty) + z1 * math.sin(ty)
-        points.append((centre[0] + scale * (x2 * math.cos(tr) - y1 * math.sin(tr)),
-                       centre[1] + scale * (x2 * math.sin(tr) + y1 * math.cos(tr))))
-    return points
 
 
 # --- encodings: 128 numbers, a distance is the offset along one axis ---------------

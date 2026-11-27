@@ -22,7 +22,7 @@
 
 set -uo pipefail
 
-GREEN=$'\e[32m'; RED=$'\e[31m'; YELLOW=$'\e[33m'; DIM=$'\e[2m'; RESET=$'\e[0m'
+GREEN=$'\e[32m'; RED=$'\e[31m'; DIM=$'\e[2m'; RESET=$'\e[0m'
 REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 ACCOUNT=${SUDO_USER:-${USER:-$(id -un)}}
 failures=0
@@ -370,7 +370,7 @@ check "no engine child is left behind" no_child
 
 step "dot scan: a press that fails says why, the ball stays, and the same press can be made again"
 retry() { # retry <description> <the failing scenario> <the code it must fail with> [the pose, default centre]
-  local pose=${4:-centre} first=""
+  local pose=${4:-centre}
   reset_store
   if [[ $pose == centre ]]; then
     scenario "$2" dot-centre

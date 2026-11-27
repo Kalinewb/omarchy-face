@@ -814,7 +814,6 @@ step "never in any other stack (§4.1)"
 check "no omarchy-face line in any PAM stack but the one we wired" \
   bash -c "! grep -rl 'omarchy-face' /etc/pam.d/ 2>/dev/null | grep -q ."
 
-pam_after=$(find /etc/pam.d -type f -exec sha256sum {} + 2>/dev/null | sort -k2)
 # /etc/pam.d/sudo was deliberately rewritten five times above, so it is compared
 # against the copy this run started from rather than against the others.
 check "every OTHER file in /etc/pam.d is byte-identical to the machine's" \

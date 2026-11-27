@@ -17,7 +17,7 @@ fresh() { rm -rf "$root/t"; mkdir "$root/t"; (cd "$REPO" && tar --exclude=.git -
 run() { (cd "$root/t" && ./dev/update-pins.sh >/dev/null 2>&1; ./dev/check-pins.sh 2>&1); }
 expect() { # expect <description> <pattern or ok>
   checks=$((checks + 1))
-  local out; out=$(run); local rc=$?
+  local out; out=$(run)
   if [[ $2 == ok ]]; then
     if grep -q '^check-pins: ok' <<<"$out"; then echo "  ${GREEN}pass${RESET}  $1"; else echo "  ${RED}FAIL${RESET}  $1"; echo "$out" | sed 's/^/        /'; failures=$((failures + 1)); fi
   else
