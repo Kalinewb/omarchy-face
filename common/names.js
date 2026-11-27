@@ -97,10 +97,9 @@ function derive(label, taken) {
   return trimDashes(base.substring(0, MAX - 4)) + "-999"
 }
 
-// Both rules are published in people.json, so the GUI validates against what
-// the engine actually enforces rather than against a copy of it. These are the
-// defaults for the moment before the first read answers.
-var NAME_RULE = "^[a-z][a-z0-9-]{0,23}$"
+// The label rule is published in people.json, so the GUI validates against what
+// the engine actually enforces rather than against a copy of it. This is the
+// default for the moment before the first read answers.
 var LABEL_RULE = "^[^\\x00-\\x1f\\x7f]{1,32}$"
 
 function labelOk(label, rule) {
@@ -109,13 +108,5 @@ function labelOk(label, rule) {
     return new RegExp(rule || LABEL_RULE).test(text)
   } catch (error) {
     return new RegExp(LABEL_RULE).test(text)
-  }
-}
-
-function nameOk(name, rule) {
-  try {
-    return new RegExp(rule || NAME_RULE).test(String(name || ""))
-  } catch (error) {
-    return new RegExp(NAME_RULE).test(String(name || ""))
   }
 }

@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import qs.Commons
 import qs.Commons as Commons
-import qs.Ui
 
 // The enrol screen (plan-face-enroll.md section 3): the dot scan's card (DotCard.qml), or on a
 // helper older than 3.2.0 the single capture (RecordView.qml). RecordCard.qml puts it in its window

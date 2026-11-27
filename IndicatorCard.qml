@@ -1,7 +1,6 @@
 import QtQuick
 import qs.Commons
 import qs.Commons as Commons
-import qs.Ui
 import "common"
 
 // What the indicator draws (Indicator.qml owns the window, the timers and the entrance): the notch's
