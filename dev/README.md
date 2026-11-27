@@ -14,13 +14,13 @@ reload nothing — which is why the lock-screen switch is config-only.
 
 ## The stub engine
 
-The GUI is built ahead of the engine it talks to, so `dev/bin` holds stubs of
-the four helpers, answering from `dev/fixtures/<name>/`:
+So that the GUI can run with no engine installed, `dev/bin` holds stubs of five
+helpers, answering from `dev/fixtures/<name>/`:
 
 | Helper | What the stub does |
 |---|---|
 | `omarchy-face-status` | prints `dev/fixtures/$OMARCHY_FACE_DEV_FIXTURE/status.json`, exit 0 always |
-| `omarchy-face-admin` | answers in the contract's shape, writes nothing outside the fixture directory; `enroll-session` is not scripted yet. Setup never installs the system half itself (it opens the README's terminal instructions). `install-engine` and `install-system` start the stand-in build below |
+| `omarchy-face-admin` | answers in the contract's shape, writes nothing outside the fixture directory. `install-engine` and `install-system` (what Setup's install and update buttons run in development) start the stand-in build. `enroll-session` is scripted for the old single `capture` protocol only: it answers `ready` without `verbs`, so `./install.sh --dev` shows the single capture, never the dot scan |
 | `omarchy-face-lock` | answers `{ok}` and deliberately never touches the plugins folder. `OMARCHY_FACE_DEV_LOCK_ERROR=<code>` makes the next write verb fail, `OMARCHY_FACE_DEV_LOCK_ENABLED=1` makes `status` report the clone enabled, and every verb is appended to `verbs.log` as `lock:<verb>` — the Settings switch has to be *shown* to call `enable` before `lock-on` and `disable` after a declined prompt |
 | `omarchy-face-rename` | answers every verb with `{"ok":true,"state":…}`, the state taken from `OMARCHY_FACE_DEV_RENAME` (`nothing` by default), and writes nothing — not even `verbs.log`. The real one edits `shell.json` and moves plugin folders; `dev/g10-rename.sh` (from 3.0.0) runs it in a sandbox `HOME` |
 | `omarchy-face-identity` | `list` from the fixture; `verify` exits 3 (unavailable) unless `OMARCHY_FACE_DEV_VERIFY=<code>` says otherwise, and `OMARCHY_FACE_DEV_VERIFY_SECONDS=N` makes it take that long first, so a test can watch the Test card while it checks and stop it |
@@ -76,12 +76,12 @@ runs that proof end to end.
 
 ## The system half
 
-`system/` holds everything that is installed as root, and `bin/` the two
+`system/` holds everything that is installed as root, and `bin/` the five
 unprivileged helpers that ship with the plugin (`plan-engine.md §8.1`):
 
 | | |
 |---|---|
-| `system/install.sh` | the first install. The GUI reads it and passes its **text** to `pkexec /bin/bash -c`, so what polkit authorised is what runs. It installs `omarchy-face-admin` from a root-owned snapshot and hands over. |
+| `system/install.sh` | every install of the system half: the first one, an upgrade and a repair. The GUI runs `installBody` (`common/Ask.qml`) through `pkexec /usr/bin/bash -c`; it copies this file into a fresh temporary directory of root's, fetches its checksum from this release's tag, and runs the copy only if the two match. The script installs `omarchy-face-admin` from a root-owned snapshot and hands over. |
 | `system/omarchy-face-admin` | every privileged verb, behind `no.kalinewb.face.owner`: the installs, the store and its permissions, the sudo wiring, the lock setting, and `purge`. |
 | `system/omarchy-face-camera` | which V4L2 node is the infrared one. Runs as anybody, and the status script runs the plugin's own copy before anything is installed. |
 | `system/omarchy-face-{gate,verify}` | phase 5: the two lines `sudo-on` puts in `/etc/pam.d/sudo`. The gate decides whether asking the camera is worth it (exit 0 = skip); the verifier is the only file in this project whose exit 0 authenticates somebody. |
@@ -89,6 +89,9 @@ unprivileged helpers that ship with the plugin (`plan-engine.md §8.1`):
 | `system/omarchy-face-lock-verify` | phase 7: the socket client the lock wrapper runs. Two exit codes and nothing else — every reason for a no is the same no, because a lock screen is the one place where telling them apart is telling whoever is standing there. |
 | `bin/omarchy-face-status` | the whole read half of the contract. |
 | `bin/omarchy-face-lock` | phase 7: the only thing in this plugin allowed to write `~/.config/omarchy/plugins`, and it does so from exactly one verb (`stage`). |
+| `bin/omarchy-face-health` | the check Omarchy's post-update and post-boot hooks run: is Face still working after something else changed this machine. It also puts the hooks in place and takes them out. |
+| `bin/omarchy-face-rename` | the move from the `graveklar.face` ids to the `kalinewb.face` ids, and everything that has to move with it. |
+| `bin/omarchy-face-toasts` | holds the notch's notification toasts back while the scan island is up, and puts them back after (`Service.qml` calls it). |
 | `lock/` | the wrapper **template** — two files, staged byte-for-byte into a separate `kalinewb.face-lock` plugin folder. It holds no Omarchy code at all: a `Loader` on an absolute URL runs Omarchy's own lock `Service.qml`. Not scanned as a plugin where it sits, because the registry only looks one level deep (`PluginRegistry.qml` `scan_thirdparty`). |
 
 Every installed file carries two headers, `omarchy-face v2` and
@@ -413,7 +416,7 @@ held short when they are not enough, a failed press says why and the ball stays,
 after all five, Scan again, no choice of scan anywhere on the card), Esc and Cancel in every state, each reason in
 plain words, the ball on the real screen at five output sizes, the cap on presses that did not look like you, the ring
 only closing on the helper's `dotted` (and not before its second), reduced motion, the idle demo, a helper that does
-not list `dot` (the single capture, with the note), a 3.2.x helper that lists `sweep` as well (this card takes the dot
+not list `dot` (the single capture), a 3.2.x helper that lists `sweep` as well (this card takes the dot
 scan and sends nothing else), a session that is not the scan (what g3/g8 drive), the preview fence (the card being live
 and Start pressed), the island's geometry and its drop and retract, the card's keys reaching the session, the dimming
 behind the island, and the PNG strip (the scan, and the demo's steps). Its static checks also pin that `EnrolRing.qml`,
@@ -467,60 +470,29 @@ and:
 8. **The ring's timing.** Does the ring feel right (about a second, closing only as frames arrive)? Is a press
    ever slow (camera start-up is inside it)? The journal's `t=` is the press's frame time.
 9. **Unlock.** After a Simple scan, lock and unlock: it should recognise you at least as well as after a 3.1.x scan.
-
-### What only you can try, live (Phase 4's user gate; steps 1, 5, 6, 6b and 7 are about the 3.1.x Simple and Advanced scans, which are gone, and are superseded by the above; steps 2 to 4 and 6c, 6d still apply)
-
-The first live run failed: Start in the notch brought up polkit's dialog, the notch collapsed
-and the scan died with it, so the scan is now the standalone card in every home (see E2). Nothing
-below was run by the build. Install this branch (`./install.sh`; it restarts the shell), then:
-
-1. **Look.** Open Face -> a person -> Re-record. The notch panel closes and an island drops from
-   the top edge, centred on the monitor you are on, **black, flush with the screen edge, bottom
-   corners and top fillets cut like your notch** (`bar.notch.bottomRadius` / `filletRadius` from
-   shell.json, 8 and 8 here), above the real notch, with no scrim; Esc, Cancel or Done retract it
-   into the edge (no animation with `OMARCHY_REDUCED_MOTION=1`). Check the circle, ring and wording
-   against the reference images: Simple first
-   (one arc highlighted at a time: left, right, up, down), then press the `Advanced` link under
-   Start and look again (twelve spots). Your accent should colour the covered ticks.
-2. **VideoOutput in the card's circle** (plan 6a.4). Press Start: the RGB preview must paint
+10. **VideoOutput in the card's circle** (plan 6a.4). Press Start: the RGB preview must paint
    **inside the circle**, mirrored and round (the circle is a `MultiEffect` mask over the
    `VideoOutput`). If the circle stays black or the picture is a square, tell me: the fallback
    is a pure black "donut" drawn over a square preview (the card is always #000000), which
    needs no shader. Cancel or Esc, or Done: `fuser /dev/video0` must print nothing within a second.
-3. **pkexec vs the island.** Press Start: polkit's dialog appears; the island **must stay** on
+11. **pkexec vs the island.** Press Start: polkit's dialog appears; the island **must stay** on
    screen and the scan must start after the password. (It has no focus-loss handling at all: it
    holds `WlrKeyboardFocus.Exclusive` as before, and closes only on Esc, Cancel, Done or the
    session ending. It is a strip along the top edge, but only the island takes clicks; clicks
    elsewhere go to what is under them.) With a second monitor: the island opens on the one with
    focus. If the dialog cannot take the keyboard, or clicks elsewhere do nothing while it is up,
    tell me.
-4. **Esc and Return.** Return = Start, then Done once it is offered; Esc in any phase closes
+12. **Esc and Return.** Return = Start, then Done once it is offered; Esc in any phase closes
    with "Nothing was saved" for a moment. Tab walks the links in order with the focus border.
-5. **Both modes end to end.** Simple: should save in about 15 s with the centre and two to
-   four targets (a skipped target says so). Advanced: Done appears once enough is held; press
-   it, then Done again. `omarchy-face-admin`'s helper must be 3.1.0 or newer (Setup offers the
-   update); with an older one you should get the old single capture and a note.
-6. **The scan view's links.** A running scan has only Cancel (top-left) as its way out ("Start over" was
-   removed on 2026-11-03); after a failed lap, Try again. At the end of a Simple lap with only a little saved
-   (kept under 4) the line says "Enough to save." and one quiet "Scan again" appears beside Done; with more
-   saved, only Done. **Notifications:** while the island is up, do-not-disturb is switched on (only if it was
+13. **The toast hold.** While the island is up, do-not-disturb is switched on (only if it was
    off) so a notch toast cannot overlap it, and off again when it closes; check that a toast that arrives
    during a scan is held, that your notifications are back afterwards, and that if you restart the shell
    mid-scan they come back too (a marker in `$XDG_RUNTIME_DIR/kalinewb.face/dnd-held`).
-6d. **The dimming.** While the island is up the whole screen behind it (every monitor) is 55% black, fading in with
+   `bin/omarchy-face-toasts` (tested by `dev/e5-toasts.sh`) does the hold. A do-not-disturb you had already switched on is never touched. If something goes wrong, `$XDG_RUNTIME_DIR/kalinewb.face/dnd-held` exists only while Face believes it turned do-not-disturb on; `omarchy-shell notifications isDnd` says what the shell thinks (`omarchy-toggle-notification-silencing` toggles it by hand).
+14. **The dimming.** While the island is up the whole screen behind it (every monitor) is 55% black, fading in with
    the drop and out as it retracts (no fade with `OMARCHY_REDUCED_MOTION=1`). Clicking it does nothing: the way out is
    Cancel or Esc on the island. Check it is under the island (the island is not dimmed), over the notch and your
    windows, and that the polkit dialog is still above it and takes the password.
-6c. **Toast hold, details.** `bin/omarchy-face-toasts` (tested by `dev/e5-toasts.sh`) does the hold. A do-not-disturb you had already switched on is never touched. If something goes wrong, `$XDG_RUNTIME_DIR/kalinewb.face/dnd-held` exists only while Face believes it turned do-not-disturb on; `omarchy-shell notifications isDnd` says what the shell thinks (`omarchy-toggle-notification-silencing` toggles it by hand).
-6b. **The mode is remembered** between scans (`$XDG_STATE_HOME/omarchy-face/enrol-mode`).
-7. **The idle demo.** Before Start (the camera is off) the circle plays a calm loop: a head
-   silhouette holds still at the centre (the rim closes), then turns left, right, up and down while
-   the matching arcs fill, with a caption under the line ("Turn your head to the left", ...);
-   Advanced: one slow turn all the way round. Pressing Start stops it at once and the preview takes
-   over. With `OMARCHY_REDUCED_MOTION=1` there is only the static glyph and one caption line. Tell me
-   if it is too busy, too slow (about 13 s per loop) or the head reads badly.
-8. **Screen reader (optional).** With Orca running, Tab through the links and the ring: does it
-   read "Face scan", the step, and the percent? Does it announce a changed target? (Doubt 19.)
 
 Still ahead, not done by this phase: **SR2** (the UI-side security review, plan section 6), the
 **design-reviewer round** (UI, Code, Minimalism, Apple HIG, 7 or more), and your approval of the
@@ -734,7 +706,7 @@ for the cases the two shipped clients cannot express (a connection that says
 nothing, one that hangs up mid-check).
 
 `f5-profiles-contract.sh` is the gate, and it is the only suite here that runs
-**somebody else's code**: the installed `graveklar.profiles`, unmodified,
+**somebody else's code**: the installed `kalinewb.profiles`, unmodified,
 switching into a profile with a bound face. Its two halves are Profiles' own
 sentences — `set` with empty stdin opens the profile by face, and a SIGTERM
 during the face wait exits 143 within ~100 ms leaving nothing behind — with the
@@ -1112,32 +1084,18 @@ This laptop's IR emitter strobes: every other frame is unlit. `SWEEP_PY` used to
 of 31-65; unlit 99.76-99.96% dark with a mean of 1.2-1.7; the first unlit frames of a stream 89.3%,
 mean 6.3), which is what 3.1.1 got wrong (it tested for exactly 100%). Now a frame is the emitter's off
 phase when it is at least `STROBE_DARKNESS` (85%) dark after CLAHE **and** its raw mean is under
-`STROBE_MEAN` (12): `is_strobe`. It is skipped (no word, no `track`, no dwell, patience or stall tick,
-not a `dark` frame; it only counts as a frame, and the ceilings run on wall time), and `dark` is a
-property of a lit frame. A stream with no lit frame for `STROBE_SILENCE` (2 s: `strobe_phase`), a covered
-or dead camera or a room too dark for the emitter, says `dark` as before and ends `black_frames`.
-`refine` is decided over lit frames only (`refine_for`). `e0` covers the pure functions against the
-measured numbers; `e1`'s fake camera produces frames with the measured distribution (`unlit`,
-`unlit-start`, `lit`; a step checks them against the fixture) and has `dot-strobe-*`,
-`unlit-room`, `dot-strobe-dim`.
+`STROBE_MEAN` (12): `is_strobe`. It is skipped (it is not a `dark` frame; it only counts as a frame, and
+the press's ceiling runs on wall time), and `dark` is a property of a lit frame. A stream with no lit frame
+for `STROBE_SILENCE` (2 s: `strobe_phase`), a covered or dead camera or a room too dark for the emitter, ends
+the skipping: further blank frames count as `black`, and a press that saw no lit frame at all fails as
+`black_frames`. `e0` covers the pure functions against the measured numbers; `e1`'s fake
+camera produces frames with the measured distribution (`unlit`, `unlit-start`, `lit`; a step checks them
+against the fixture) and has `dot-strobe-*`, `unlit-room`, `dot-strobe-dim`.
 
-**The debug trace.** `debug=true` in root's `/etc/omarchy-face/config` (not an environment variable:
-root never reads one, and the GUI cannot set a root file) makes the sweep child log one line a second,
-at most 120 a lap, to the journal under the tag `omarchy-face-sweep`:
-`journalctl -t omarchy-face-sweep -f` during a scan shows `frames`, `strobe_off`, `black`, `lit`,
-`dark`, `none`, `multi`, the last word, the mean darkness of the lit frames and the refine candidate.
-Counts and words only, never a frame. A line is about 800 characters (up to about 863 with the longest numbers), under the 1 KiB `logger` takes as one record; e1's bound on the lines it produces is 800 (raised from 600 when 3.1.6's pose fields and 3.1.7's eye and distance fields were added). From 3.1.3 it also has `accepted` (frames that passed every gate;
-`acc_s` for the last second), the per-gate failures (`closer farther edge darkgate blurry roll unsteady`),
-`other`, `over`, the pose relative to the neutral in degrees (`yaw pitch roll`), `centre_gate` (`in` / `out` /
-`-`), `centre_held`, `filled`, `target`, and `last_word` as `skip` (a strobe-off frame) or `ok` (an accepted
-one); those two words are in the trace only. 3.1.4 added `hard_max` / `chain_max` (the largest distance to the
-centre and to the nearest accepted template in the last second), `guard_run` (the run of stranger frames; 5 ends
-the lap), `lap_end` and a final line when the lap ends. 3.1.5 adds `band` (frames between CHAIN and HARD, told to
-the client as `over`; `last_word` can be `band`) and `pitch_dec`; 3.1.6 adds `far` (over HARD, past the floor, also told as `over`) and the pose behind the distances: `hm_yaw hm_pitch hm_pitch_dec` (the frame that gave `hard_max`) and `yaw_lo yaw_hi pitch_lo pitch_hi` (raw range of the frames that reached the guard in the second), `n/a` when none did, the pitch with rule D taken out, next to `pitch`
-as the camera sees it. Signs: `yaw` is positive to the right of the (mirrored) preview, `pitch` and `pitch_dec` are positive DOWN (negative is up). Reading it: `hard_max` over 0.55 is a stranger frame; `chain_max` over 0.40 with `hard_max`
-under 0.55 is a band frame: past the floor (four bins) it is left out and not counted towards `changed` (`band` counts it); below the floor it is a stranger frame (`other`, `guard_run`). `dev/SR1-notes.md` has the deltas for SR1.
-
-**The dot scan's line (3.2.0).** One line per press, not per second, at the end of the press: `debug dot pose=left ok=1 agree=3 frames=9 strobe_off=4 black=0 dark=0 none=0 multi=0 closer=0 farther=0 edge=0 stranger=0 centre_max=0.31 t=0.5 why=-`. `agree` is how many good frames sat within 0.30 of the kept one, `closer farther edge` are the centre's size gates (`closer` is a face too small), `stranger` counts frames the guard refused, `centre_max` the largest distance to the first picture of a frame that reached the guard (`n/a` for the centre), `t` the press's frame time and `why` the code it failed with (`-` when taken).
+**The debug line.** `debug=true` in root's `/etc/omarchy-face/config` (not an environment variable:
+root never reads one, and the GUI cannot set a root file) makes the sweep child log to the journal under the
+tag `omarchy-face-sweep` (`journalctl -t omarchy-face-sweep -f`). Counts and words only, never a frame.
+One line per press, at the end of the press: `debug dot pose=left ok=1 agree=3 frames=9 strobe_off=4 black=0 dark=0 none=0 multi=0 closer=0 farther=0 edge=0 stranger=0 centre_max=0.31 t=0.5 why=-`. `agree` is how many good frames sat within 0.30 of the kept one, `closer farther edge` are the centre's size gates (`closer` is a face too small), `stranger` counts frames the guard refused, `centre_max` the largest distance to the first picture of a frame that reached the guard (`n/a` for the centre), `t` the press's frame time and `why` the code it failed with (`-` when taken).
 
 ### How to widen Sudo later
 
