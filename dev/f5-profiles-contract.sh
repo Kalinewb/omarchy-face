@@ -8,7 +8,7 @@
 # This is the one suite in the project that runs somebody else's code. The
 # Profiles contract is two lines of a table (`list` and `verify <name>`, exit
 # codes 0-4), and a table is not a test: what has to work is the actual sequence
-# graveklar.profiles performs when a profile with a bound face is opened --
+# kalinewb.profiles performs when a profile with a bound face is opened --
 #
 #   omarchy-profile set <profile>  with empty stdin
 #     -> auth_entry: has_password, no secret, a bound identity
@@ -49,7 +49,7 @@ RESET=$'\e[0m'
 
 REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 ACCOUNT=${SUDO_USER:-${USER:-$(id -un)}}
-PROFILES=${OMARCHY_PROFILES_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/graveklar.profiles}
+PROFILES=${OMARCHY_PROFILES_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/kalinewb.profiles}
 
 failures=0
 checks=0
@@ -90,7 +90,7 @@ note() { echo "  ${YELLOW}note${RESET}  $*"; }
 step() { echo; echo "${DIM}== $*${RESET}"; }
 
 [[ -x $PROFILES/bin/omarchy-profile ]] || {
-  echo "f5-profiles: graveklar.profiles is not installed at $PROFILES" >&2
+  echo "f5-profiles: kalinewb.profiles is not installed at $PROFILES" >&2
   echo "  (set OMARCHY_PROFILES_DIR to point at it)" >&2
   exit 1
 }
@@ -242,7 +242,7 @@ export PATH=$STUBBIN:/usr/local/bin:/usr/bin:/bin
 
 PROFILE_DIR=$XDG_CONFIG_HOME/omarchy/profiles
 jq -n '{version: 1, master: "master", master_switchable: true,
-        pinned_plugins: ["graveklar.profiles"], workspace_span: 10, isolate: []}' \
+        pinned_plugins: ["kalinewb.profiles"], workspace_span: 10, isolate: []}' \
   >"$PROFILE_DIR/config.json"
 profile_json() { # profile_json <name> <master?> <offset>
   jq -n --arg d "for the test" --argjson m "$2" --argjson o "$3" \
